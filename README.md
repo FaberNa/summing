@@ -1,5 +1,9 @@
 # Summing
 
+## Why Elixir?
+
+We chose Elixir because pattern matching makes it easy to take the next digit from each list and handle cases such as a missing digit or a final carry. Recursion passes the remaining digits and the carry directly to the next column. The same algorithm is possible in Java, where a typical array-based version would track the current position with an index.
+
 ## Install Erlang and Elixir with asdf
 
 asdf installs the Erlang and Elixir versions listed in the project's `.tool-versions` file. Elixir runs on Erlang.
@@ -12,8 +16,6 @@ On macOS, install asdf and the Erlang build dependencies with [Homebrew](https:/
 brew install asdf autoconf openssl@3
 ```
 
-If you need Apple's command line tools, install them with `xcode-select --install`.
-
 Add this line to `~/.zshrc`, then reopen your terminal.
 
 ```sh
@@ -22,6 +24,21 @@ export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 
 On Linux, follow the [asdf setup guide](https://asdf-vm.com/guide/getting-started) and install the [Erlang dependencies for your distribution](https://github.com/asdf-vm/asdf-erlang#before-asdf-install).
 
+#### Windows (WSL 2 with Ubuntu)
+
+Run the following steps in your Ubuntu terminal under WSL 2.
+
+Install the build and download tools.
+
+```sh
+sudo apt update
+sudo apt install build-essential autoconf libncurses-dev libssl-dev git curl unzip
+```
+
+Install the Linux asdf binary by following the [asdf setup guide](https://asdf-vm.com/guide/getting-started). Make sure both the binary and the shims directory are on your Bash `PATH`, then run `asdf --version` to check the installation.
+
+Clone or copy the project into your Ubuntu home directory, for example `~/summing`. Open that folder in the Ubuntu terminal and continue with step 2 below. See the [asdf WSL 2 notes](https://asdf-vm.com/more/faq.html#wsl2-support).
+
 ### 2. Install Erlang and Elixir
 
 In your terminal, go to the project folder. Add each plugin once.
@@ -29,12 +46,6 @@ In your terminal, go to the project folder. Add each plugin once.
 ```sh
 asdf plugin add erlang https://github.com/asdf-vm/asdf-erlang.git
 asdf plugin add elixir https://github.com/asdf-vm/asdf-elixir.git
-```
-
-On macOS, tell the Erlang build where to find OpenSSL.
-
-```sh
-export KERL_CONFIGURE_OPTIONS="--without-javac --without-wx --with-ssl=$(brew --prefix openssl@3)"
 ```
 
 Install the versions listed in `.tool-versions`. Building Erlang can take a few minutes.
@@ -132,6 +143,8 @@ Let `m` be the number of digits in the first operand and `n` the number in the s
 
 ### Production enhancement
 
-Multiplication is commutative, so a future improvement could always use the shorter operand as the multiplier. For example, given operands of 100 and 2 digits, the function would process at most two partial products regardless of argument order.
+The second operand controls how many digit positions the algorithm visits. For example, `2 × 123` processes three multiplier digits and combines the partial products 6, 40, and 200. Swapping the operands gives `123 × 2`, which processes one multiplier digit and produces a single partial product, 246.
 
-Using the shorter operand as the multiplier bounds the cost from scanning shifted positions by `O(min(m, n)²)`, which is at most `O(mn)`. The resulting worst-case time is `O(mn)`, with `O(m + n)` auxiliary space.
+A future improvement could swap operands automatically so the shorter tuple always goes second. A zero digit already skips the partial-product calculation, so the speedup depends on the digits. For example, `2 × 100` visits three positions but builds just one partial product.
+
+Let `s = min(m, n)` be the number of digits in the shorter operand. Visiting only `s` multiplier positions bounds the extra work from decimal shifts by `O(s²)`. Since `s² ≤ mn`, the worst-case time becomes `O(mn)`, with `O(m + n)` auxiliary space.
