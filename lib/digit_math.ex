@@ -64,6 +64,20 @@ defmodule DigitMath do
     repeat_add(count - 1, digits, add_digits(partial, digits, 0))
   end
 
+  @doc """
+  Returns the factorial of a non-negative integer as a canonical tuple of digits.
+
+  Each factor is converted to a digit tuple and applied with `multiply/2`.
+  """
+  def factorial(n) when n in [0, 1], do: {1}
+
+  def factorial(n) when is_integer(n) and n >= 2 do
+    Enum.reduce(2..n, {1}, fn factor, product ->
+      factor_digits = factor |> Integer.digits() |> List.to_tuple()
+      multiply(product, factor_digits)
+    end)
+  end
+
   defp reversed_digits(tuple), do: tuple |> Tuple.to_list() |> Enum.reverse()
 
   defp canonical_tuple(reversed) do

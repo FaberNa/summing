@@ -82,6 +82,16 @@ iex> DigitMath.multiply({1, 5}, {2})
 {3, 0}
 ```
 
+## Calculate 100 factorial
+
+`DigitMath.factorial/1` starts with `{1}` and uses `multiply/2` for each factor from 2 through the requested non-negative integer. The running product stays a tuple of digits. Both `0!` and `1!` return `{1}`.
+
+Run this from the project folder to print all 158 digits of `100!`.
+
+```sh
+mix run -e '100 |> DigitMath.factorial() |> Tuple.to_list() |> Enum.join() |> IO.puts()'
+```
+
 ## How column addition works
 
 `DigitMath.add/2` represents non-negative integers as tuples of decimal digits, with the most significant digit first. Tuples can have any number of digits. Use `{1, 5, 9}` for 159 and `{0}` for zero. The function accepts leading zeros in its inputs and removes them from the result.
